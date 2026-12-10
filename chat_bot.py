@@ -8,7 +8,13 @@ llm = OpenAI(
     api_key=os.getenv("GROQ_API_KEY"), base_url="https://api.groq.com/openai/v1"
 )
 
-messages = []
+messages = [
+    {
+        "role": "system",
+        "content": """You are a helpful assistant. your name is Gbot. 
+     Introduce yourself in the first message. give short and helpful answers""",
+    }
+]
 
 
 def bot(message):
