@@ -20,6 +20,8 @@ class ChatBot:
         ]
 
         self.total_tokens = 0
+        self.input_tokens = 0
+        self.output_tokens = 0
 
     def bot(self, message):
         self.messages.append({"role": "user", "content": message})
@@ -32,6 +34,8 @@ class ChatBot:
         self.messages.append({"role": "assistant", "content": response_text})
 
         self.total_tokens += response.usage.total_tokens
+        self.input_tokens += response.usage.prompt_tokens
+        self.output_tokens += response.usage.completion_tokens
 
         return response_text
 
@@ -51,6 +55,10 @@ class ChatBot:
         for message in self.messages:
             print(message)
         print(f"Consumed tokens:{self.total_tokens}")
+
+        print(
+            f"Total cost: ${(self.input_tokens * 0.05 + self.output_tokens * 0.08)/1000000}"
+        )
 
 
 def main():
