@@ -1,5 +1,6 @@
 import dotenv
 import os
+import time
 from openai import OpenAI
 import tiktoken
 
@@ -27,16 +28,25 @@ class ChatBot:
     def bot(self, message):
         self.messages.append({"role": "user", "content": message})
         response = self.llm.chat.completions.create(
-            model="openai/gpt-oss-20b", messages=self.messages
+            model="openai/gpt-oss-20b", messages=self.messages, stream=True
         )
 
-        response_text = response.choices[0].message.content
+        response_text = ""
+        for chunk in response:
+            if chunk.choices:
+                delta = chunk.choices[0].delta.content
+                if delta:
+                    print(delta, end="", flush=True)
+                    response_text += delta
+                    time.sleep(0.05)  # Simulate streaming delay
+
+            if chunk.usage:
+                self.total_tokens += chunk.usage.total_tokens
+                self.input_tokens += chunk.usage.prompt_tokens
+                self.output_tokens += chunk.usage.completion_tokens
+        print()
 
         self.messages.append({"role": "assistant", "content": response_text})
-
-        self.total_tokens += response.usage.total_tokens
-        self.input_tokens += response.usage.prompt_tokens
-        self.output_tokens += response.usage.completion_tokens
 
         return response_text
 
@@ -52,16 +62,15 @@ class ChatBot:
                 break
 
             token_count = len(encoding.encode(user_input))
-            if token_count > 10:
-                print("your prompt exceeded the limit of 10 tokens, please try again")
-                continue
+            # if token_count > 10:
+            #     print("your prompt exceeded the limit of 10 tokens, please try again")
+            #     continue
 
             if self.total_tokens > 300:
                 print("Unfortunately, you exceed the total token limit for today")
                 break
 
-            bot_answer = self.bot(user_input)
-            print(bot_answer)
+            self.bot(user_input)
 
     def report(self):
         for message in self.messages:
