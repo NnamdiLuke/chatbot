@@ -25,6 +25,16 @@ class ChatBot:
         self.input_tokens = 0
         self.output_tokens = 0
 
+    def trim_messages(self, max_number=4):
+        if len(self.messages) < max_number:
+            return
+        system_messages = [m for m in self.messages if m["role"] == "system"]
+        other_messages = [m for m in self.messages if m["role"] != "system"]
+
+        trimed_messages = other_messages[-max_number:]
+
+        self.messages = [*system_messages, *trimed_messages]
+
     def bot(self, message):
         self.messages.append({"role": "user", "content": message})
         response = self.llm.chat.completions.create(
@@ -48,6 +58,8 @@ class ChatBot:
 
         self.messages.append({"role": "assistant", "content": response_text})
 
+        self.trim_messages()
+
         return response_text
 
     def chat(self):
@@ -66,7 +78,7 @@ class ChatBot:
             #     print("your prompt exceeded the limit of 10 tokens, please try again")
             #     continue
 
-            if self.total_tokens > 300:
+            if self.total_tokens > 30000:
                 print("Unfortunately, you exceed the total token limit for today")
                 break
 
