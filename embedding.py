@@ -32,9 +32,11 @@ def main():
 
     query = "I am feeling great today"
 
-    closese_sentence = find_closest(query, sentences)
+    embedings = model.encode(sentences)
+    query_embeding = model.encode(query)
 
-    print(closese_sentence)
+    result = util.semantic_search(query_embeding, embedings, top_k=2)
+    print(result)
 
 
 if __name__ == "__main__":
