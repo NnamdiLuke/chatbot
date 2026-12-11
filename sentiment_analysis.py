@@ -16,7 +16,31 @@ class Analyzer:
             {
                 "role": "system",
                 "content": """Classify the sentiment of the text as positive,negative, or neutral""",
-            }
+            },
+            {
+                "role": "user",
+                "content": """I absolutely love this resturant! The food is amazing and the service is top-notch.""",
+            },
+            {
+                "role": "assistant",
+                "content": """sentiment: positive""",
+            },
+            {
+                "role": "user",
+                "content": """I absolutely hate this resturant! The food is terrible and the service is awful.""",
+            },
+            {
+                "role": "assistant",
+                "content": """sentiment: negative""",
+            },
+            {
+                "role": "user",
+                "content": """it was an average experience. The food was okay, and the service was decent.""",
+            },
+            {
+                "role": "assistant",
+                "content": """sentiment: neutral""",
+            },
         ]
 
     def sentiment_analysis(self, text):
