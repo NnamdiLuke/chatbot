@@ -1,11 +1,11 @@
 import os
 import dotenv
 from typing import Any, cast
-
 from langchain.agents import create_agent
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from langchain_groq import ChatGroq
 from langgraph.checkpoint.postgres import PostgresSaver
+from langchain.agents.middleware import SummarizationMiddleware
 
 dotenv.load_dotenv()
 
@@ -18,10 +18,15 @@ class Agent:
             tools=[],
             system_prompt="Give short answers",
             checkpointer=checkpointer,
+            middleware=[
+                SummarizationMiddleware(
+                    model=self.llm, trigger=("tokens", 100), keep=("messages", 5)
+                )
+            ],
         )
 
     def chat_loop(self):
-        active_session = "session_1"
+        active_session = "4"
         while True:
             user_input = (
                 input(
@@ -50,7 +55,7 @@ class Agent:
 
             print(response["messages"][-1].content)
 
-        config_history = {"configurable": {"thread_id": "session_1"}}
+        config_history = {"configurable": {"thread_id": "session_4"}}
 
         state = self.agent.get_state(config_history)
         print(state.values["messages"])
